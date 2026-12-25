@@ -2,65 +2,46 @@ export interface LanguageOption {
   code: string;
   nativeName: string;
   name: string;
-  flag?: string;
+  dir?: 'ltr' | 'rtl';
+  hasNativeUiStrings?: boolean;
 }
 
+/**
+ * Languages supported by the UI switcher.
+ * Only languages with `hasNativeUiStrings: true` have built-in translated UI strings
+ * in `src/utils/translations.ts`. Others are available as browser-side UI fallback
+ * via Google Translate ONLY when the user explicitly selects them.
+ */
 export const SUPPORTED_LANGUAGES: LanguageOption[] = [
-  { code: 'en', nativeName: 'English', name: 'English' },
-  { code: 'hi', nativeName: 'हिन्दी', name: 'Hindi' },
-  { code: 'bn', nativeName: 'বাংলা', name: 'Bengali' },
-  { code: 'te', nativeName: 'తెలుగు', name: 'Telugu' },
-  { code: 'mr', nativeName: 'मराठी', name: 'Marathi' },
-  { code: 'ta', nativeName: 'தமிழ்', name: 'Tamil' },
-  { code: 'gu', nativeName: 'ગુજરાતી', name: 'Gujarati' },
-  { code: 'kn', nativeName: 'ಕನ್ನಡ', name: 'Kannada' },
-  { code: 'ml', nativeName: 'മലയാളം', name: 'Malayalam' },
-  { code: 'pa', nativeName: 'ਪੰਜਾਬੀ', name: 'Punjabi' },
-  { code: 'es', nativeName: 'Español', name: 'Spanish' },
-  { code: 'fr', nativeName: 'Français', name: 'French' },
-  { code: 'de', nativeName: 'Deutsch', name: 'German' },
-  { code: 'ar', nativeName: 'العربية', name: 'Arabic' },
-  { code: 'zh-CN', nativeName: '中文 (简体)', name: 'Chinese' },
-  { code: 'ja', nativeName: '日本語', name: 'Japanese' },
-  { code: 'pt', nativeName: 'Português', name: 'Portuguese' },
-  { code: 'it', nativeName: 'Italiano', name: 'Italian' },
-  { code: 'ru', nativeName: 'Русский', name: 'Russian' },
+  { code: 'en', nativeName: 'English', name: 'English', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'es', nativeName: 'Español', name: 'Spanish', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'fr', nativeName: 'Français', name: 'French', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'de', nativeName: 'Deutsch', name: 'German', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'pt', nativeName: 'Português', name: 'Portuguese', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'ar', nativeName: 'العربية', name: 'Arabic', dir: 'rtl', hasNativeUiStrings: true },
+  { code: 'hi', nativeName: 'हिन्दी', name: 'Hindi', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'ja', nativeName: '日本語', name: 'Japanese', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'zh-CN', nativeName: '中文 (简体)', name: 'Chinese (Simplified)', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'ru', nativeName: 'Русский', name: 'Russian', dir: 'ltr', hasNativeUiStrings: true },
+  { code: 'it', nativeName: 'Italiano', name: 'Italian', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'nl', nativeName: 'Nederlands', name: 'Dutch', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'id', nativeName: 'Bahasa Indonesia', name: 'Indonesian', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'bn', nativeName: 'বাংলা', name: 'Bengali', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'te', nativeName: 'తెలుగు', name: 'Telugu', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'mr', nativeName: 'मराठी', name: 'Marathi', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'ta', nativeName: 'தமிழ்', name: 'Tamil', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'gu', nativeName: 'ગુજરાતી', name: 'Gujarati', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'kn', nativeName: 'ಕನ್ನಡ', name: 'Kannada', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'ml', nativeName: 'മലയാളം', name: 'Malayalam', dir: 'ltr', hasNativeUiStrings: false },
+  { code: 'pa', nativeName: 'ਪੰਜਾਬੀ', name: 'Punjabi', dir: 'ltr', hasNativeUiStrings: false },
 ];
 
-const COUNTRY_LANGUAGE_MAP: Record<string, string> = {
-  // Spanish speaking
-  ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es',
-  VE: 'es', EC: 'es', GT: 'es', CU: 'es', BO: 'es', DO: 'es',
-  HN: 'es', PY: 'es', SV: 'es', NI: 'es', CR: 'es', PA: 'es',
-  UY: 'es', PR: 'es',
+export const RTL_LANGUAGE_CODES = new Set(['ar', 'he', 'fa', 'ur']);
 
-  // French speaking
-  FR: 'fr', BE: 'fr', MC: 'fr', SN: 'fr', CI: 'fr', CM: 'fr',
-  MG: 'fr', ML: 'fr', CD: 'fr', CG: 'fr',
-
-  // German speaking
-  DE: 'de', AT: 'de', CH: 'de', LI: 'de',
-
-  // Arabic speaking
-  SA: 'ar', AE: 'ar', EG: 'ar', QA: 'ar', KW: 'ar', OM: 'ar',
-  BH: 'ar', JO: 'ar', IQ: 'ar', LB: 'ar', MA: 'ar', DZ: 'ar', TN: 'ar',
-
-  // Portuguese speaking
-  BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt',
-
-  // Italian speaking
-  IT: 'it', SM: 'it',
-
-  // Russian speaking
-  RU: 'ru', BY: 'ru', KZ: 'ru', KG: 'ru',
-
-  // Japanese / Chinese
-  JP: 'ja', CN: 'zh-CN', TW: 'zh-CN', HK: 'zh-CN',
-
-  // India & English countries default to English
-  IN: 'en', US: 'en', GB: 'en', CA: 'en', AU: 'en', NZ: 'en',
-  SG: 'en', ZA: 'en', IE: 'en',
-};
+export function getLanguageDirection(langCode: string): 'ltr' | 'rtl' {
+  const base = (langCode || 'en').split('-')[0].toLowerCase();
+  return RTL_LANGUAGE_CODES.has(base) ? 'rtl' : 'ltr';
+}
 
 const STORAGE_KEY = 'user_selected_language';
 
@@ -87,22 +68,29 @@ export function setGoogleTranslateCookie(langCode: string) {
 }
 
 /**
- * Reads the current language from localStorage or the googtrans cookie
+ * Reads the current language from localStorage or browser preference.
+ * Zero third-party IP geolocation network calls.
  */
 export function getCurrentLanguage(): string {
   if (typeof window === 'undefined') return 'en';
-  
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved && SUPPORTED_LANGUAGES.some((l) => l.code === saved)) {
-    return saved;
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && SUPPORTED_LANGUAGES.some((l) => l.code === saved)) {
+      return saved;
+    }
+  } catch {
+    // ignore storage errors
   }
 
   // Fallback check googtrans cookie
-  const match = document.cookie.match(/googtrans=\/[a-zA-Z-]+\/([a-zA-Z-]+)/);
-  if (match && match[1]) {
-    const lang = match[1];
-    if (SUPPORTED_LANGUAGES.some((l) => l.code === lang)) {
-      return lang;
+  if (typeof document !== 'undefined') {
+    const match = document.cookie.match(/googtrans=\/[a-zA-Z-]+\/([a-zA-Z-]+)/);
+    if (match && match[1]) {
+      const lang = match[1];
+      if (SUPPORTED_LANGUAGES.some((l) => l.code === lang)) {
+        return lang;
+      }
     }
   }
 
@@ -132,7 +120,6 @@ function applyToGoogleCombo(langCode: string): boolean {
       targetValue = langCode;
     }
   } else {
-    // Return to original language
     targetValue = '';
   }
 
@@ -147,12 +134,14 @@ function applyToGoogleCombo(langCode: string): boolean {
  */
 export function triggerGoogleTranslate(langCode: string) {
   setGoogleTranslateCookie(langCode);
-  localStorage.setItem(STORAGE_KEY, langCode);
+  try {
+    localStorage.setItem(STORAGE_KEY, langCode);
+  } catch {
+    // ignore storage errors
+  }
 
-  // Try immediate execution
   const success = applyToGoogleCombo(langCode);
   if (!success) {
-    // Poll until Google Translate widget mounts
     let attempts = 0;
     const interval = setInterval(() => {
       attempts++;
@@ -165,35 +154,9 @@ export function triggerGoogleTranslate(langCode: string) {
 }
 
 /**
- * Detects visitor language via IP geolocation (ipapi.co) on first visit
+ * Kept as a privacy-first stub so no external IP geolocation request (ipapi.co)
+ * is sent without user consent. Users can always choose their language manually.
  */
 export async function detectVisitorLanguage(): Promise<string> {
-  const existing = localStorage.getItem(STORAGE_KEY);
-  if (existing) {
-    return existing;
-  }
-
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-    const res = await fetch('https://ipapi.co/json/', {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    });
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      const data = await res.json();
-      const countryCode = data?.country_code?.toUpperCase();
-      if (countryCode && COUNTRY_LANGUAGE_MAP[countryCode]) {
-        const detectedLang = COUNTRY_LANGUAGE_MAP[countryCode];
-        return detectedLang;
-      }
-    }
-  } catch (err) {
-    console.debug('IP geolocation lookup skipped or timed out:', err);
-  }
-
-  return 'en';
+  return getCurrentLanguage();
 }

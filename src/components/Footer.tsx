@@ -49,11 +49,11 @@ export const Footer: React.FC<FooterProps> = ({ setActivePage, onOpenModal }) =>
               </span>
             </a>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Global multi-currency rent receipt generator and tenancy compliance platform. 100% private in-browser document compilation for tenants and landlords in the US, UK, Canada, India, and worldwide.
+              Free browser-based rent receipt generator and practical documentation guides supporting USD, EUR, GBP, CAD, AUD, and INR.
             </p>
             <div className="flex items-center space-x-2 text-xs text-emerald-400 pt-1">
               <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>100% Client-Side • Zero Data Stored</span>
+              <span>Local In-Browser PDF Processing</span>
             </div>
           </div>
 
@@ -241,10 +241,10 @@ export const Footer: React.FC<FooterProps> = ({ setActivePage, onOpenModal }) =>
             </ul>
           </div>
 
-          {/* Editorial Blog Articles */}
+          {/* Global Guides & Blog */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              Editorial Blog &amp; Insights
+              Guides &amp; Blog
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
@@ -256,55 +256,67 @@ export const Footer: React.FC<FooterProps> = ({ setActivePage, onOpenModal }) =>
                   }}
                   className="hover:text-white text-blue-400 font-semibold transition-colors block cursor-pointer"
                 >
-                  📰 All Editorial Articles
+                  All 29 Guides &amp; Articles
                 </a>
               </li>
               <li>
                 <a
-                  href="/blog-rent-to-parents.html"
+                  href="/how-to-write-a-rent-receipt.html"
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNav('blog-rent-to-parents');
+                    handleNav('blog-how-to-write-a-rent-receipt');
                   }}
                   className="hover:text-white transition-colors block cursor-pointer"
                 >
-                  👨‍👩‍👦 Paying Rent to Parents Rules
+                  How to Write a Rent Receipt
                 </a>
               </li>
               <li>
                 <a
-                  href="/blog-fake-rent-receipts.html"
+                  href="/prorated-rent-receipt-guide.html"
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNav('blog-fake-rent-receipts');
+                    handleNav('blog-prorated-rent-receipt');
                   }}
                   className="hover:text-white transition-colors block cursor-pointer"
                 >
-                  ⚠️ Fake Rent Receipts &amp; AIS Notices
+                  Prorated Rent Receipts
                 </a>
               </li>
               <li>
                 <a
-                  href="/blog-section-80gg.html"
+                  href="/proof-of-rent-for-mortgage-visa-loan.html"
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNav('blog-section-80gg');
+                    handleNav('blog-proof-of-rent-mortgage-visa');
                   }}
                   className="hover:text-white transition-colors block cursor-pointer"
                 >
-                  💼 Section 80GG Non-HRA Deductions
+                  Proof of Rent (Mortgage/Visa)
                 </a>
               </li>
               <li>
                 <a
-                  href="/blog-rent-agreement-vs-receipt.html"
+                  href="/rental-scam-warning-signs-checklist.html"
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNav('blog-rent-agreement-vs-receipt');
+                    handleNav('blog-rental-scam-warning-signs');
                   }}
                   className="hover:text-white transition-colors block cursor-pointer"
                 >
-                  ⚖️ Rent Agreement vs Rent Receipt
+                  Rental Scam Red Flags
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/move-out-deposit-return-checklist.html"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('blog-move-out-security-deposit-checklist');
+                  }}
+                  className="hover:text-white transition-colors block cursor-pointer"
+                >
+                  Move-Out Deposit Checklist
                 </a>
               </li>
             </ul>

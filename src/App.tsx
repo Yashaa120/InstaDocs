@@ -21,6 +21,7 @@ import { BlogRentToParentsPage } from './pages/BlogRentToParentsPage';
 import { BlogFakeRentReceiptsPage } from './pages/BlogFakeRentReceiptsPage';
 import { BlogSection80ggPage } from './pages/BlogSection80ggPage';
 import { BlogRentAgreementVsReceiptPage } from './pages/BlogRentAgreementVsReceiptPage';
+import { GlobalArticlePage } from './pages/GlobalArticlePage';
 import { ValidationPage } from './pages/ValidationPage';
 import { FaqPage } from './pages/FaqPage';
 import { IndiaPage } from './pages/IndiaPage';
@@ -40,6 +41,8 @@ import {
 import { formatCurrencyAmount } from './utils/numberToWords';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { updateDocumentSeo } from './utils/seoMetadata';
+import { GLOBAL_ARTICLES, getGlobalArticleById } from './data/globalArticles';
+import { recordUsageEvent } from './utils/analytics';
 
 function AppContent() {
   const [activePage, setActivePage] = useState<ActivePage>('home');
@@ -96,7 +99,14 @@ function AppContent() {
       const hash = window.location.hash.replace('#', '').toLowerCase();
       const path = window.location.pathname.toLowerCase();
 
-      if (hash === 'in' || hash === 'hra' || path === '/in' || path === '/hra' || path.startsWith('/in/') || path.startsWith('/hra/')) {
+      const matchedGlobalArticle = GLOBAL_ARTICLES.find((art) => {
+        const stem = art.filename.replace(/\.html$/i, '').toLowerCase();
+        return hash === art.id.toLowerCase() || hash === stem || path.includes(stem);
+      });
+
+      if (matchedGlobalArticle) {
+        setActivePage(matchedGlobalArticle.id);
+      } else if (hash === 'in' || hash === 'hra' || path === '/in' || path === '/hra' || path.startsWith('/in/') || path.startsWith('/hra/')) {
         setActivePage('in');
       } else if (hash === 'us' || hash === 'us-rent-receipt' || path.includes('us-rent-receipt') || path === '/us' || path.startsWith('/us/')) {
         setActivePage('us');
@@ -106,12 +116,14 @@ function AppContent() {
         setActivePage('canada');
       } else if (hash === 'rent-receipt' || hash === 'tool' || hash === 'rent-receipt.html' || path.includes('rent-receipt')) {
         setActivePage('rent-receipt');
+        recordUsageEvent('generator_opened', { source: 'route' });
       } else if (hash === 'salary-slip' || hash === 'salary-slip.html' || path.includes('salary-slip')) {
         setActivePage('salary-slip');
       } else if (hash === 'affidavit' || hash === 'affidavit-generator' || hash === 'affidavit-generator.html' || path.includes('affidavit')) {
         setActivePage('affidavit');
       } else if (hash === 'hra-calculator' || hash === 'calculator' || path.includes('hra-calculator')) {
         setActivePage('hra-calculator');
+        recordUsageEvent('calculator_opened', { source: 'route' });
       } else if (hash === 'form-12bb' || path.includes('form-12bb')) {
         setActivePage('form-12bb');
       } else if (hash === 'landlord-pan' || path.includes('landlord-pan')) {
@@ -146,10 +158,10 @@ function AppContent() {
         setActivePage('home');
       }
 
-      // Clean dynamic query parameters (?lang=, etc.) from history to avoid unindexed crawl strings
+      // Clean unknown tracking params while preserving QR verification links (?verify=)
       if (window.location.search && !window.location.search.includes('verify')) {
         try {
-          window.history.replaceState(null, '', window.location.pathname || '/');
+          window.history.replaceState(null, '', `${window.location.pathname || '/'}${window.location.hash || ''}`);
         } catch {}
       }
     };
@@ -164,14 +176,21 @@ function AppContent() {
   }, []);
 
   const handlePageChange = (page: ActivePage) => {
-    // Normalise 'tool' to 'rent-receipt'
     const targetPage = page === 'tool' ? 'rent-receipt' : page;
     setActivePage(targetPage);
 
-    // Keep URL strictly clean and prevent search spiders from indexing dynamic parameters or infinite crawl variations
+    if (targetPage === 'rent-receipt') {
+      recordUsageEvent('generator_opened', { source: 'navigation' });
+    } else if (targetPage === 'hra-calculator') {
+      recordUsageEvent('calculator_opened', { source: 'navigation' });
+    }
+
     try {
-      if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', window.location.pathname || '/');
+      if (typeof window !== 'undefined' && window.history && window.history.pushState) {
+        const nextUrl = targetPage === 'home' ? '/' : `/#${targetPage}`;
+        if (`${window.location.pathname}${window.location.hash}` !== nextUrl) {
+          window.history.pushState(null, '', nextUrl);
+        }
       }
     } catch {
       // Safe fallback
@@ -401,6 +420,13 @@ function AppContent() {
         {activePage === 'blog-rent-agreement-vs-receipt' && (
           <BlogRentAgreementVsReceiptPage setActivePage={handlePageChange} />
         )}
+
+        {(() => {
+          const activeGlobalArticle = getGlobalArticleById(activePage);
+          return activeGlobalArticle ? (
+            <GlobalArticlePage article={activeGlobalArticle} setActivePage={handlePageChange} />
+          ) : null;
+        })()}
 
         {activePage === 'guide' && (
           <HraGuidePage setActivePage={handlePageChange} />

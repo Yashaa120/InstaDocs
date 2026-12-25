@@ -1,35 +1,46 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { getCurrentLanguage, setGoogleTranslateCookie, detectVisitorLanguage } from '../utils/languageUtils';
+import {
+  getCurrentLanguage,
+  getLanguageDirection,
+  setGoogleTranslateCookie,
+} from '../utils/languageUtils';
 import { TranslationKey, getTranslation } from '../utils/translations';
 
 interface LanguageContextType {
   language: string;
+  dir: 'ltr' | 'rtl';
   setLanguage: (lang: string) => void;
   t: (key: TranslationKey) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
   language: 'en',
+  dir: 'ltr',
   setLanguage: () => {},
   t: (key) => key,
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<string>(() => getCurrentLanguage());
+  const dir = getLanguageDirection(language);
 
   const setLanguage = (newLang: string) => {
     setLanguageState(newLang);
-    localStorage.setItem('user_selected_language', newLang);
+    try {
+      localStorage.setItem('user_selected_language', newLang);
+    } catch {
+      // ignore storage errors
+    }
     setGoogleTranslateCookie(newLang);
 
-    // Always keep standard LTR (Left-to-Right) UI layout so cards, grids, and previews don't mirror or flip
+    const nextDir = getLanguageDirection(newLang);
     if (typeof document !== 'undefined') {
       document.documentElement.lang = newLang;
-      document.documentElement.dir = 'ltr';
-      document.body.dir = 'ltr';
+      document.documentElement.dir = nextDir;
+      document.body.dir = nextDir;
     }
 
-    // Also trigger google translate combo if present
+    // Trigger google translate widget only if user selected a language and widget is mounted
     const select = document.querySelector('select.goog-te-combo') as HTMLSelectElement | null;
     if (select) {
       select.value = newLang === 'en' ? '' : newLang;
@@ -38,16 +49,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   useEffect(() => {
-    // Initial sync
     const initialLang = getCurrentLanguage();
-    if (initialLang) {
-      setLanguage(initialLang);
-    } else {
-      detectVisitorLanguage().then((detected) => {
-        if (detected && detected !== 'en') {
-          setLanguage(detected);
-        }
-      });
+    const initialDir = getLanguageDirection(initialLang);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = initialLang;
+      document.documentElement.dir = initialDir;
+      document.body.dir = initialDir;
     }
   }, []);
 
@@ -56,7 +63,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, dir, setLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );

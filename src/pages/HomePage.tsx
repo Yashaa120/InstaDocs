@@ -23,6 +23,8 @@ import { ActivePage } from '../types';
 import { AdSlot } from '../components/AdSlot';
 import { useLanguage } from '../context/LanguageContext';
 import { CountryFlag } from '../components/CountryFlag';
+import { GLOBAL_ARTICLES } from '../data/globalArticles';
+import { recordUsageEvent } from '../utils/analytics';
 
 interface HomePageProps {
   onSelectTool: (tool: ActivePage) => void;
@@ -41,14 +43,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectTool, onOpenModal })
       tagColor: 'bg-blue-50 text-blue-700 border-blue-200',
       iconBg: 'bg-blue-50 border-blue-200 text-blue-600',
       icon: <Receipt className="w-7 h-7 text-blue-600" />,
-      description: 'Generate official, print-ready landlord rent receipts and rental payment records in any currency (USD, EUR, GBP, CAD, AUD, INR).',
+      description: 'Format printable landlord rent receipts and rental payment records in USD, EUR, GBP, CAD, AUD, and INR.',
       actionText: t('tool_rent_receipt_btn') || 'Generate Rent Receipts',
       urlHash: '#rent-receipt',
-      bulletPoints: ['Instant PDF Download', 'Multi-Currency (USD, EUR, GBP, INR)', 'Landlord & Tenant Proof'],
+      bulletPoints: ['Instant PDF Download', '6 Currencies (USD, EUR, GBP, CAD, AUD, INR)', 'Single or Multi-Month'],
       steps: [
-        'Step 1: Enter Tenant & Landlord Name, Address & Rent Amount.',
-        'Step 2: Choose Currency ($ USD, € EUR, £ GBP, ₹ INR) & Rental Period.',
-        'Step 3: Click Download Print-Ready PDF with Digital Signature & QR Code.',
+        'Enter tenant & landlord names, address, and rent amount.',
+        'Choose currency (USD, EUR, GBP, CAD, AUD, or INR) and rental period.',
+        'Download a print-ready PDF with optional signature and QR code.',
       ],
     },
     {
@@ -117,8 +119,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectTool, onOpenModal })
     },
     {
       icon: <Lock className="w-5 h-5 text-emerald-600" />,
-      title: 'Data Stays in Your Browser',
-      desc: 'Zero information is uploaded to any server. All calculations and PDF exports run strictly on your device.',
+      title: 'Processed Locally in Your Browser',
+      desc: 'Receipt form entries and PDF rendering run locally in your browser without uploading document contents to a server database.',
     },
   ];
 
@@ -138,7 +140,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectTool, onOpenModal })
     {
       number: '3',
       title: 'Choose Currency & Security Features',
-      desc: 'Select USD, EUR, GBP, CAD, or INR. Includes automatic numbers-to-words conversion, signature options, and QR verification.',
+      desc: 'Select USD, EUR, GBP, CAD, AUD, or INR. Includes automatic number-to-words formatting, signature options, and optional QR preview.',
       icon: <ShieldCheck className="w-5 h-5 text-purple-600" />,
     },
     {
@@ -198,34 +200,23 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectTool, onOpenModal })
       {/* Exact Global Hero Section Requested for Worldwide SEO */}
       <section id="global-hero" style={{ maxWidth: '900px', margin: '0 auto', padding: '30px 20px', textAlign: 'center', fontFamily: 'sans-serif' }}>
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-3">
-          Universal Multi-Currency Rent Receipt &amp; Salary Slip Generator
+          Free Online Rent Receipt Generator — Create &amp; Download PDF
         </h1>
-        <p style={{ fontSize: '1.15rem', color: '#555', lineHeight: '1.6' }} className="max-w-2xl mx-auto">
-          Generate and download official, print-ready rent receipts and property rental slips instantly. Supports USD, EUR, GBP, CAD, and INR. 100% free browser-based execution.
+        <p style={{ fontSize: '1.1rem', color: '#475569', lineHeight: '1.6' }} className="max-w-2xl mx-auto">
+          Create clean, print-ready single or multi-month rent receipts directly in your browser. Supports USD, EUR, GBP, CAD, AUD, and INR with no account or login required.
         </p>
 
         {/* Global Currency Formatting Framework Banner */}
         <div className="mt-4 max-w-2xl mx-auto bg-slate-50 border border-slate-200/90 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-700 flex items-center justify-between flex-wrap gap-2 shadow-2xs font-medium">
-          <span>🌍 <strong>International Formatting Framework:</strong> Supports USD ($), EUR (€), GBP (£), CAD (C$), and INR (₹).</span>
-          <span className="text-[11px] bg-white text-blue-700 font-semibold px-2 py-0.5 rounded-full border border-blue-200">100% Client-Side</span>
+          <span><strong>6 Supported Currencies:</strong> USD ($), EUR (€), GBP (£), CAD ($), AUD ($), and INR (₹).</span>
+          <span className="text-[11px] bg-white text-blue-700 font-semibold px-2 py-0.5 rounded-full border border-blue-200">In-Browser PDF Export</span>
         </div>
 
         {/* Dedicated Regional Hub Badges */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-          <span className="text-xs font-semibold text-slate-500 mr-0.5">Country Specific Guides:</span>
+          <span className="text-xs font-semibold text-slate-500 mr-0.5">Regional Guides:</span>
           <a
-            href="#in"
-            onClick={(e) => {
-              e.preventDefault();
-              onSelectTool('in');
-            }}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 shadow-2xs transition-colors cursor-pointer"
-          >
-            <CountryFlag country="in" className="w-4 h-3 shrink-0" />
-            <span>India (HRA Section 10(13A))</span>
-          </a>
-          <a
-            href="#us"
+            href="/us-rent-receipt.html"
             onClick={(e) => {
               e.preventDefault();
               onSelectTool('us');
@@ -233,12 +224,41 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectTool, onOpenModal })
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 shadow-2xs transition-colors cursor-pointer"
           >
             <CountryFlag country="us" className="w-4 h-3 shrink-0" />
-            <span>United States (IRS Proof)</span>
+            <span>United States</span>
           </a>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
-            <CountryFlag country="global" className="w-3.5 h-3.5 shrink-0" />
-            <span>Currencies: $ USD, € EUR, £ GBP, $ CAD, $ AUD, ₹ INR</span>
-          </span>
+          <a
+            href="/uk-rent-receipt.html"
+            onClick={(e) => {
+              e.preventDefault();
+              onSelectTool('uk');
+            }}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 shadow-2xs transition-colors cursor-pointer"
+          >
+            <CountryFlag country="uk" className="w-4 h-3 shrink-0" />
+            <span>United Kingdom</span>
+          </a>
+          <a
+            href="/canada-rent-receipt.html"
+            onClick={(e) => {
+              e.preventDefault();
+              onSelectTool('canada');
+            }}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-900 border border-red-200 shadow-2xs transition-colors cursor-pointer"
+          >
+            <CountryFlag country="ca" className="w-4 h-3 shrink-0" />
+            <span>Canada</span>
+          </a>
+          <a
+            href="/hra-guide.html"
+            onClick={(e) => {
+              e.preventDefault();
+              onSelectTool('in');
+            }}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 shadow-2xs transition-colors cursor-pointer"
+          >
+            <CountryFlag country="in" className="w-4 h-3 shrink-0" />
+            <span>India (HRA)</span>
+          </a>
         </div>
       </section>
 
@@ -344,10 +364,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectTool, onOpenModal })
             <span>Built With Client-Side Privacy First</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Why Use Our Generator (100% Client-Side &amp; Zero Server Storage)
+            Why Use Our Browser-Based Generator
           </h2>
           <p className="text-sm sm:text-base text-slate-600 mt-1.5 font-normal">
-            Zero logins. Zero cloud storage. Total peace of mind for your confidential personal and financial data.
+            No login required. Receipt details are processed in your browser and not saved to a server database. Optional third-party scripts (Google Fonts, Google Translate) may load.
           </p>
         </div>
 
@@ -683,169 +703,226 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectTool, onOpenModal })
         </div>
       </section>
 
-      {/* Section 5.5: Editorial Tax & Legal Insights Blog */}
-      <section className="mb-10 sm:mb-12" aria-label="Editorial Insights & Tax Guides">
+      {/* Section 5.5: Essential Global Rent Documentation Guides */}
+      <section className="mb-10 sm:mb-12" aria-label="Global Rent Receipt Guides">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 mb-2">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Taxpayer Knowledge &amp; Precedents</span>
+              <span>Global Documentation Library</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Featured Tax &amp; Tenancy Insights
+              Essential Rent Receipt Guides for Landlords &amp; Tenants
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Citation-backed tax guides with ITAT rulings and open-in-new-window document tools.
+              Practical templates, payment documentation guides, and record-keeping checklists applicable worldwide.
             </p>
           </div>
           <a
-            href="#blog"
+            href="/blog.html"
             onClick={(e) => {
               e.preventDefault();
               onSelectTool('blog');
             }}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer self-start sm:self-auto"
           >
-            <span>View All Articles</span>
+            <span>View All {GLOBAL_ARTICLES.length + 4} Guides</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
-                Family Planning
-              </span>
-              <h3 className="text-sm font-bold text-slate-900 mt-2 line-clamp-2 leading-snug">
-                Paying Rent to Parents to Save Tax
-              </h3>
-              <p className="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">
-                Ahmedabad ITAT Bajrang Prasad judgment, Section 24(a) 30% deductions, and mandatory bank trail checklists.
-              </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          {GLOBAL_ARTICLES.slice(0, 6).map((article) => (
+            <div
+              key={article.id}
+              className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between"
+            >
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+                  {article.category}
+                </span>
+                <h3 className="text-sm font-bold text-slate-900 mt-2 line-clamp-2 leading-snug">
+                  <a
+                    href={`/${article.filename}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectTool(article.id);
+                    }}
+                    className="hover:text-blue-600 transition-colors"
+                  >
+                    {article.title}
+                  </a>
+                </h3>
+                <p className="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">
+                  {article.excerpt}
+                </p>
+              </div>
+              <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <a
+                  href={`/${article.filename}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectTool(article.id);
+                  }}
+                  className="font-bold text-blue-600 hover:text-blue-800"
+                >
+                  Read Guide &rarr;
+                </a>
+                <a
+                  href={article.ctaTarget === 'hra-calculator' ? '/hra-calculator.html' : '/#rent-receipt'}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    recordUsageEvent('cta_clicked', { source: `home_guide:${article.id}` });
+                    onSelectTool(article.ctaTarget);
+                  }}
+                  className="text-[11px] text-slate-500 hover:text-blue-600 font-medium"
+                >
+                  Open Tool &rarr;
+                </a>
+              </div>
             </div>
-            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-1 text-xs">
-              <a
-                href="#blog-rent-to-parents"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelectTool('blog-rent-to-parents');
-                }}
-                className="font-bold text-blue-600 hover:text-blue-800"
-              >
-                Read Guide →
-              </a>
-              <button
-                type="button"
-                onClick={() => window.open(`${window.location.origin}/#rent-receipt`, '_blank', 'noopener,noreferrer')}
-                className="text-[11px] text-slate-500 hover:text-blue-600 font-medium inline-flex items-center gap-0.5 cursor-pointer"
-                title="Opens in new window"
-              >
-                <span>Tool ↗</span>
-              </button>
-            </div>
-          </div>
+          ))}
+        </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-red-700 bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
-                Audit Defense
-              </span>
-              <h3 className="text-sm font-bold text-slate-900 mt-2 line-clamp-2 leading-snug">
-                Fake Rent Receipts &amp; AIS Scrutiny
-              </h3>
-              <p className="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">
-                How CBDT Project Insight cross-checks Form 16 against landlord ITRs, and Section 270A 200% penalties.
-              </p>
-            </div>
-            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-1 text-xs">
-              <a
-                href="#blog-fake-rent-receipts"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelectTool('blog-fake-rent-receipts');
-                }}
-                className="font-bold text-blue-600 hover:text-blue-800"
-              >
-                Read Guide →
-              </a>
-              <button
-                type="button"
-                onClick={() => window.open(`${window.location.origin}/#form-12bb`, '_blank', 'noopener,noreferrer')}
-                className="text-[11px] text-slate-500 hover:text-blue-600 font-medium inline-flex items-center gap-0.5 cursor-pointer"
-                title="Opens in new window"
-              >
-                <span>Proof ↗</span>
-              </button>
-            </div>
+        {/* Trending / High-Utility Guides Quick Strip */}
+        <div className="bg-blue-50/50 rounded-2xl border border-blue-200/70 p-5 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="text-sm font-bold text-slate-900">
+              Popular Checklists &amp; New Global Guides
+            </h3>
+            <a
+              href="/blog.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog');
+              }}
+              className="text-xs font-semibold text-blue-700 hover:underline"
+            >
+              Browse All {GLOBAL_ARTICLES.length + 4} &rarr;
+            </a>
           </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-                Non-HRA
-              </span>
-              <h3 className="text-sm font-bold text-slate-900 mt-2 line-clamp-2 leading-snug">
-                Section 80GG Rent Deduction
-              </h3>
-              <p className="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">
-                How freelancers and non-HRA salaried employees deduct up to ₹60,000 rent + Form 10BA online tutorial.
-              </p>
-            </div>
-            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-1 text-xs">
-              <a
-                href="#blog-section-80gg"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelectTool('blog-section-80gg');
-                }}
-                className="font-bold text-blue-600 hover:text-blue-800"
-              >
-                Read Guide →
-              </a>
-              <button
-                type="button"
-                onClick={() => window.open(`${window.location.origin}/#hra-calculator`, '_blank', 'noopener,noreferrer')}
-                className="text-[11px] text-slate-500 hover:text-blue-600 font-medium inline-flex items-center gap-0.5 cursor-pointer"
-                title="Opens in new window"
-              >
-                <span>Calc ↗</span>
-              </button>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+            <a
+              href="/rental-scam-warning-signs-checklist.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-rental-scam-warning-signs');
+              }}
+              className="bg-white rounded-xl border border-blue-200/80 p-3 hover:border-blue-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              10 Rental Scam Red Flags Checklist &rarr;
+            </a>
+            <a
+              href="/proof-of-rent-for-mortgage-visa-loan.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-proof-of-rent-mortgage-visa');
+              }}
+              className="bg-white rounded-xl border border-blue-200/80 p-3 hover:border-blue-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Proof of Rent for Mortgages &amp; Visas &rarr;
+            </a>
+            <a
+              href="/prorated-rent-receipt-guide.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-prorated-rent-receipt');
+              }}
+              className="bg-white rounded-xl border border-blue-200/80 p-3 hover:border-blue-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Prorated Rent Calculator &amp; Receipt &rarr;
+            </a>
+            <a
+              href="/move-out-deposit-return-checklist.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-move-out-security-deposit-checklist');
+              }}
+              className="bg-white rounded-xl border border-blue-200/80 p-3 hover:border-blue-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Move-Out &amp; Deposit Return Checklist &rarr;
+            </a>
+            <a
+              href="/australia-rent-receipt-guide.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-australia-rent-receipt-guide');
+              }}
+              className="bg-white rounded-xl border border-blue-200/80 p-3 hover:border-blue-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Australia Rent Receipt Guide (AUD) &rarr;
+            </a>
+            <a
+              href="/rent-payment-dispute-evidence-guide.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-rent-payment-dispute-evidence');
+              }}
+              className="bg-white rounded-xl border border-blue-200/80 p-3 hover:border-blue-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Disputed Rent Payment Evidence Guide &rarr;
+            </a>
           </div>
+        </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-100">
-                Legal Tenancy
-              </span>
-              <h3 className="text-sm font-bold text-slate-900 mt-2 line-clamp-2 leading-snug">
-                Rent Agreement vs Rent Receipt
-              </h3>
-              <p className="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">
-                State stamp duty rules, ₹1 revenue stamp mandate, and what HR payroll audits require under Rule 26C.
-              </p>
-            </div>
-            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-1 text-xs">
-              <a
-                href="#blog-rent-agreement-vs-receipt"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelectTool('blog-rent-agreement-vs-receipt');
-                }}
-                className="font-bold text-blue-600 hover:text-blue-800"
-              >
-                Read Guide →
-              </a>
-              <button
-                type="button"
-                onClick={() => window.open(`${window.location.origin}/#rent-receipt`, '_blank', 'noopener,noreferrer')}
-                className="text-[11px] text-slate-500 hover:text-blue-600 font-medium inline-flex items-center gap-0.5 cursor-pointer"
-                title="Opens in new window"
-              >
-                <span>Tool ↗</span>
-              </button>
-            </div>
+        {/* Regional India Tax & HRA Articles Sub-row */}
+        <div className="bg-amber-50/40 rounded-2xl border border-amber-200/70 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="text-sm font-bold text-slate-900">
+              Regional Section: India Tax &amp; HRA Articles
+            </h3>
+            <a
+              href="/blog.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog');
+              }}
+              className="text-xs font-semibold text-amber-800 hover:underline"
+            >
+              Browse All &rarr;
+            </a>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <a
+              href="/blog-rent-to-parents.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-rent-to-parents');
+              }}
+              className="bg-white rounded-xl border border-amber-200/80 p-3 hover:border-amber-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Paying Rent to Parents (India HRA) &rarr;
+            </a>
+            <a
+              href="/blog-fake-rent-receipts.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-fake-rent-receipts');
+              }}
+              className="bg-white rounded-xl border border-amber-200/80 p-3 hover:border-amber-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Unverified Receipts &amp; AIS Notices &rarr;
+            </a>
+            <a
+              href="/blog-section-80gg.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-section-80gg');
+              }}
+              className="bg-white rounded-xl border border-amber-200/80 p-3 hover:border-amber-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Section 80GG Rent Deduction &rarr;
+            </a>
+            <a
+              href="/blog-rent-agreement-vs-receipt.html"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool('blog-rent-agreement-vs-receipt');
+              }}
+              className="bg-white rounded-xl border border-amber-200/80 p-3 hover:border-amber-400 transition-colors font-semibold text-slate-800 hover:text-blue-700"
+            >
+              Rent Agreement vs. Rent Receipt &rarr;
+            </a>
           </div>
         </div>
       </section>

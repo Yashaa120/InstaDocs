@@ -1,33 +1,52 @@
 # RentReceipt.online
 
-> Free, privacy-first multi-currency financial and legal document suite built for tenants, salaried employees, and landlords worldwide (India, United States, United Kingdom, Canada, and global tenancies). Generate CBDT, IRS, and HMRC compliant rent receipts, professional salary slips, and tenancy affidavits with 100% client-side in-browser processing.
+> Free browser-based rent receipt generator and practical rent documentation library (29 guides) supporting USD, EUR, GBP, CAD, AUD, and INR.
 
-RentReceipt.online provides instant, watermark-free document generation utilities designed to satisfy statutory compliance requirements under the Indian Income Tax Act, 1961 (Section 10(13A), Rule 2A), US IRS Schedule E/Form 1040, UK Housing Act 1988/AST regulations, and Canadian CRA provincial property tax credits. All data is processed locally in the user's browser memory; zero personal, financial, or tax identifiers are stored on or transmitted to server databases.
+## Primary Tools
+- [Homepage / Free Online Rent Receipt Generator](https://www.rentreceipt.online/)
+- [Rent Receipt Generator Guide](https://www.rentreceipt.online/rent-receipt-generator.html)
+- [India HRA Exemption Calculator](https://www.rentreceipt.online/hra-calculator.html)
+- [Salary Slip Generator](https://www.rentreceipt.online/salary-slip-generator.html)
+- [Affidavit Formatter](https://www.rentreceipt.online/affidavit-generator.html)
 
-## Free Compliance Tools
+## Country Guides
+- [United States](https://www.rentreceipt.online/us-rent-receipt.html)
+- [United Kingdom](https://www.rentreceipt.online/uk-rent-receipt.html)
+- [Canada](https://www.rentreceipt.online/canada-rent-receipt.html)
+- [Australia](https://www.rentreceipt.online/australia-rent-receipt-guide.html)
+- [Ireland](https://www.rentreceipt.online/ireland-rent-receipt-guide.html)
+- [India (HRA)](https://www.rentreceipt.online/hra-guide.html)
 
-- [Free Rent Receipt Generator](https://www.rentreceipt.online/rent-receipt-generator.html): Generate professional, print-ready monthly or multi-month (annual FY 2025-26) rent receipts in PDF format with automatic currency conversion, landlord PAN compliance (for rent exceeding ₹1 Lakh/year), and ₹1 revenue stamp placeholders for cash payments over ₹5,000.
-- [Interactive HRA Exemption Calculator](https://www.rentreceipt.online/hra-calculator.html): Live tax calculation engine computing Section 10(13A) exemptions across Metro (50%) and Non-Metro (40%) rules with instant tax savings comparison against the New Tax Regime (Section 115BAC).
-- [Online Salary Slip Generator](https://www.rentreceipt.online/salary-slip-generator.html): Create formal employee monthly payslips with comprehensive earnings (Basic, HRA, Conveyance, Special Allowance) and statutory deductions (EPF, ESI, Professional Tax, TDS) alongside net salary calculations and downloadable PDFs.
-- [Rent Affidavit & Address Proof Generator](https://www.rentreceipt.online/affidavit-generator.html): Create legally formatted rent self-declaration affidavits, no-rent-agreement declarations, and residential address proof documents compatible with e-stamp paper margins.
+## Global Rent Receipt & Documentation Guides (25)
+- [Blog & Guides Hub](https://www.rentreceipt.online/blog.html)
+- [How to Write a Rent Receipt: Complete Guide and Examples](https://www.rentreceipt.online/how-to-write-a-rent-receipt.html)
+- [Free Rent Receipt Template: Printable PDF Guide](https://www.rentreceipt.online/free-rent-receipt-template.html)
+- [Rent Receipt vs Rent Invoice: Key Differences](https://www.rentreceipt.online/rent-receipt-vs-rent-invoice.html)
+- [What Information Should a Rent Receipt Include?](https://www.rentreceipt.online/what-information-rent-receipt-include.html)
+- [How to Create Monthly Rent Receipts](https://www.rentreceipt.online/how-to-create-monthly-rent-receipts.html)
+- [Security Deposit Receipt: Template and Explanation](https://www.rentreceipt.online/security-deposit-receipt-guide.html)
+- [How to Create a Rent Receipt for Cash Payments](https://www.rentreceipt.online/rent-receipt-for-cash-payments.html)
+- [How to Create a Receipt for Partial Rent Payments](https://www.rentreceipt.online/partial-rent-payment-receipt.html)
+- [Digital Rent Receipts vs Paper Receipts](https://www.rentreceipt.online/digital-vs-paper-rent-receipts.html)
+- [Rent Receipts for Roommates and Shared Housing](https://www.rentreceipt.online/rent-receipts-for-roommates.html)
+- [Commercial Rent Receipts Explained](https://www.rentreceipt.online/commercial-rent-receipts-guide.html)
+- [How Landlords Can Maintain Rental Payment Records](https://www.rentreceipt.online/landlord-rental-payment-records.html)
+- [How to Correct an Incorrect Rent Receipt](https://www.rentreceipt.online/correct-an-incorrect-rent-receipt.html)
+- [How to Prepare an Annual Rent Payment Statement](https://www.rentreceipt.online/annual-rent-payment-statement.html)
+- [Rent Receipt Record-Keeping for Tenants](https://www.rentreceipt.online/tenant-rent-receipt-record-keeping.html)
+- [How to Calculate & Write a Prorated Rent Receipt (With Clear Examples)](https://www.rentreceipt.online/prorated-rent-receipt-guide.html)
+- [How to Document Late Fees on a Rent Receipt (Without Causing Disputes)](https://www.rentreceipt.online/rent-receipt-with-late-fee.html)
+- [How to Use Rent Receipts as Proof of Rent for Mortgages, Visas & Loans](https://www.rentreceipt.online/proof-of-rent-for-mortgage-visa-loan.html)
+- [Sublease Rent Receipts: How Subtenants & Primary Tenants Should Document Payments](https://www.rentreceipt.online/sublease-rent-receipt-guide.html)
+- [Australia Rent Receipt Guide: State & Territory Rules (NSW, VIC, QLD, WA)](https://www.rentreceipt.online/australia-rent-receipt-guide.html)
+- [Ireland Rent Receipt & Rent Book Guide (RTB Rules & Records)](https://www.rentreceipt.online/ireland-rent-receipt-guide.html)
+- [Rent Receipts for Housing Assistance, Subsidies & Employer Reimbursements](https://www.rentreceipt.online/rent-receipt-for-housing-assistance.html)
+- [Rental Scam Warning Signs: How to Verify a Landlord Before Paying Rent or Deposits](https://www.rentreceipt.online/rental-scam-warning-signs-checklist.html)
+- [Move-Out Checklist & Security Deposit Return Documentation (Get Your Deposit Back)](https://www.rentreceipt.online/move-out-deposit-return-checklist.html)
+- [Landlord Says You Didn’t Pay Rent? How to Build a Clear Payment Evidence Packet](https://www.rentreceipt.online/rent-payment-dispute-evidence-guide.html)
 
-## International Tenancy Editions
-
-- [United States Rent Receipt Generator](https://www.rentreceipt.online/us-rent-receipt.html): IRS Schedule E and state tenant tax credit rent receipts supporting USD currency, electronic payment tracing, and landlord tax ID/SSN compliance.
-- [United Kingdom Rent Receipt Generator](https://www.rentreceipt.online/uk-rent-receipt.html): Rent receipts formatted for Assured Shorthold Tenancies (AST), Housing Benefit, and Universal Credit housing element proof under English & Welsh law.
-- [Canada Rent Receipt Generator](https://www.rentreceipt.online/canada-rent-receipt.html): Provincial rent receipts supporting CRA audits, Ontario Trillium Benefit (OEPTC), and Quebec Solidarity Tax Credit compliance.
-
-## Guides and Resources
-
-- [Master HRA Tax Exemption Guide](https://www.rentreceipt.online/hra-guide.html): In-depth statutory breakdown of Section 10(13A) and Rule 2A, salary definitions, metro classifications, Section 194-IB 2% TDS on high rent, and dual HRA/home loan rules.
-- [Form 12BB Statutory Playbook](https://www.rentreceipt.online/form-12bb-guide.html): Comprehensive filing guide for submitting rent receipts, home loan interest, and Chapter VI-A investment proofs to corporate employers.
-- [Landlord PAN Compliance Handbook](https://www.rentreceipt.online/landlord-pan-handbook.html): Legal manual on the ₹1,00,000 annual rent threshold under CBDT Circular 08/2013, Form 60 alternatives, and Section 194-IB withholding rules.
-- [Tax & Tenancy Blog Hub](https://www.rentreceipt.online/blog.html): Editorial desk articles analyzing ITAT tribunal precedents, fake rent receipt scrutiny notices, Section 80GG self-employed deductions, and tenancy agreements vs. receipts.
-- [Frequently Asked Questions (FAQ)](https://www.rentreceipt.online/faq.html): Authoritative answers regarding revenue stamp validity, landlord PAN exemption limits, multiple-month receipt generation, and client-side privacy architecture.
-
-## Organization & Legal
-
-- [About Us & Editorial Standards](https://www.rentreceipt.online/about.html): The origin story, mission, and guiding architectural principles behind our zero-server-storage, privacy-first web utility.
-- [Contact Us & Technical Support](https://www.rentreceipt.online/contact.html): Support desk for user questions, bug reports, feature suggestions, and corporate inquiries (support@rentreceipt.online).
-- [Privacy Policy](https://www.rentreceipt.online/privacy.html): Formal explanation of our 100% in-browser processing guarantee, zero server-side storage of personal information, and advertising transparency (GDPR, CCPA, and Google AdSense compliance).
-- [Terms and Conditions](https://www.rentreceipt.online/terms.html): Legal terms of service, acceptable use policies, and compliance disclaimers.
+## Regional India Tax & HRA Articles (4)
+- [Paying Rent to Parents in India](https://www.rentreceipt.online/blog-rent-to-parents.html)
+- [Income Tax Notices for Unverified Rent Receipts (India)](https://www.rentreceipt.online/blog-fake-rent-receipts.html)
+- [Section 80GG Rent Deduction (India)](https://www.rentreceipt.online/blog-section-80gg.html)
+- [Rent Agreement vs. Rent Receipt (India)](https://www.rentreceipt.online/blog-rent-agreement-vs-receipt.html)

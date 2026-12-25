@@ -1,10 +1,11 @@
 /**
  * Global SEO Engine & Structured Data (Schema.org) Manager
  * Provides dynamic title, meta descriptions, canonical URLs, Open Graph,
- * Twitter cards, multi-language localization, and rich WebApplication schemas.
+ * Twitter cards, robots directives, and honest Schema.org markup.
  */
 
 import { ActivePage } from '../types';
+import { GLOBAL_ARTICLES, getGlobalArticleById } from '../data/globalArticles';
 
 export interface PageSeoConfig {
   title: string;
@@ -17,418 +18,523 @@ export interface PageSeoConfig {
 
 const BASE_URL = 'https://www.rentreceipt.online';
 
+type LocalizedSeoEntry = {
+  en: { title: string; description: string };
+  hi?: { title: string; description: string };
+  bn?: { title: string; description: string };
+  te?: { title: string; description: string };
+  mr?: { title: string; description: string };
+  ta?: { title: string; description: string };
+};
+
+const GLOBAL_ARTICLE_SEO: Partial<Record<ActivePage, LocalizedSeoEntry>> = GLOBAL_ARTICLES.reduce(
+  (acc, article) => {
+    acc[article.id] = {
+      en: {
+        title: article.metaTitle,
+        description: article.metaDescription,
+      },
+    };
+    return acc;
+  },
+  {} as Partial<Record<ActivePage, LocalizedSeoEntry>>
+);
+
+const GLOBAL_ARTICLE_CANONICALS: Partial<Record<ActivePage, string>> = GLOBAL_ARTICLES.reduce(
+  (acc, article) => {
+    acc[article.id] = article.filename;
+    return acc;
+  },
+  {} as Partial<Record<ActivePage, string>>
+);
+
 // Localized Page Titles & Descriptions (English default with Hindi & regional mappings)
-const LOCALIZED_SEO: Record<
-  ActivePage,
-  {
-    en: { title: string; description: string };
-    hi?: { title: string; description: string };
-    bn?: { title: string; description: string };
-    te?: { title: string; description: string };
-    mr?: { title: string; description: string };
-    ta?: { title: string; description: string };
-  }
-> = {
+const LOCALIZED_SEO: Partial<Record<ActivePage, LocalizedSeoEntry>> = {
   home: {
     en: {
-      title: 'Free Rent Receipt Generator Online (PDF Download) | RentReceipt.online',
+      title: 'Free Online Rent Receipt Generator — Create & Download PDF | RentReceipt.online',
       description:
-        'Free online rent receipt generator for HRA tax exemption & tenancy records. Download print-ready PDF receipts with Landlord PAN, 12-month batch, revenue stamps, and multi-currency (USD, EUR, GBP, CAD, INR).',
+        'Create and download free print-ready rent receipt PDFs in your browser. Supports USD, EUR, GBP, CAD, AUD, and INR with templates, digital signatures, and regional guides.',
     },
     hi: {
-      title: 'मुफ्त रेंट रसीद और रेंट स्लिप जनरेटर | मल्टी-करेंसी',
+      title: 'मुफ्त ऑनलाइन रेंट रसीद जनरेटर — PDF डाउनलोड करें | RentReceipt.online',
       description:
-        'मुफ्त ऑनलाइन रेंट रसीद, वेतन पर्ची और रेंटल डिक्लेरेशन कुछ ही सेकंड में बनाएं। सभी मुद्राओं (USD, EUR, GBP, CAD, INR) में उपलब्ध — 100% मुफ्त एवं निजी।',
+        'अपने ब्राउज़र में मुफ्त प्रिंट-रेडी रेंट रसीद PDF बनाएं और डाउनलोड करें। USD, EUR, GBP, CAD, AUD और INR का समर्थन।',
     },
   },
   in: {
     en: {
-      title: 'Free Rent Receipt Generator for HRA Tax Exemption | Section 10(13A)',
+      title: 'India Rent Receipt Generator for HRA Claims | Section 10(13A) Guide',
       description:
-        'Generate Income Tax compliant rent receipts for HRA exemption in India under Section 10(13A). Auto Landlord PAN validation, ₹1 revenue stamp markers, and CBDT compliance.',
+        'Format monthly rent receipts for India HRA claims under Section 10(13A) with Landlord PAN fields, ₹1 revenue stamp placeholders for cash over ₹5,000, and Form 12BB guidance.',
     },
     hi: {
-      title: 'किराया रसीद और सैलरी स्लिप जनरेटर | मुफ्त HRA छूट',
+      title: 'भारत किराया रसीद जनरेटर | HRA धारा 10(13A) गाइड',
       description:
-        'मुफ्त ऑनलाइन रेंट रसीद और वेतन पर्ची (Salary Slip) जनरेटर। धारा 10(13A) के तहत HRA छूट और आयकर रिटर्न दाखिल करने के लिए राजस्व टिकट और लैंडलॉर्ड पैन के साथ पीडीएफ डाउनलोड करें।',
+        'धारा 10(13A) के तहत HRA दावे के लिए लैंडलॉर्ड पैन और ₹1 राजस्व टिकट स्थान के साथ मासिक किराया रसीद PDF बनाएं।',
     },
     bn: {
-      title: 'ভাড়া রসিদ ও বেতন স্লিপ জেনারেটর | বিনামূল্যে HRA ছাড়',
+      title: 'ভারত ভাড়া রসিদ জেনারেটর | HRA ধারা 10(13A)',
       description:
-        'বিনামূল্যে অনলাইন ভাড়া রসিদ এবং বেতন স্লিপ জেনারেটর। আয়কর ধারা 10(13A) এর অধীনে HRA ছাড়ের জন্য অবিলম্বে রাজস্ব স্ট্যাম্প সহ ডাউনলোড করুন।',
+        'ধারা 10(13A) এর অধীনে HRA দাবির জন্য ল্যান্ডলর্ড প্যান ও রেভিনিউ স্ট্যাম্প স্পেস সহ ভাড়া রসিদ PDF ডাউনলোড করুন।',
     },
     te: {
-      title: 'అద్దె రసీదు & జీతం స్లిప్ జనరేటర్ | ఉచిత HRA పన్ను మినహాయింపు',
+      title: 'భారతదేశం అద్దె రసీదు జనరేటర్ | HRA సెక్షన్ 10(13A)',
       description:
-        'సెక్షన్ 10(13A) కింద HRA పన్ను మినహాయింపు కోసం ఉచిత ఆన్‌లైన్ అద్దె రసీదు మరియు జీతం స్లిప్ మేకర్. తక్షణ పిడిఎఫ్ డౌన్‌లోడ్.',
+        'సెక్షన్ 10(13A) కింద HRA క్లెయిమ్ కోసం ల్యాండ్‌లార్డ్ PAN మరియు రెవెన్యూ స్టాంప్ స్థలంతో అద్దె రసీదులను PDF గా డౌన్‌లోడ్ చేయండి.',
     },
     mr: {
-      title: 'भाडे पावती व सॅलरी स्लिप जनरेटर | मोफत HRA कर सवलत',
+      title: 'भारत भाडे पावती जनरेटर | HRA कलम 10(13A)',
       description:
-        'HRA कर सवलतीसाठी मोफत ऑनलाइन भाडे पावती आणि पगार पावती जनरेटर. कलम 10(13A) अंतर्गत अधिकृत महसूल तिकीट (Revenue Stamp) सह त्वरित डाउनलोड करा.',
+        'कलम 10(13A) अंतर्गत HRA दाव्यासाठी लँडलॉर्ड पॅन व महसूल तिकीट जागेसह मासिक भाडे पावती PDF तयार करा.',
     },
     ta: {
-      title: 'வாடகை ரசீது & சம்பள சீட்டு ஜெனரேட்டர் | HRA வரி விலக்கு',
+      title: 'இந்தியா வாடகை ரசீது ஜெனரேட்டர் | HRA பிரிவு 10(13A)',
       description:
-        'பிரிவு 10(13A) கீழ் HRA வரி விலக்கு கோருவதற்கான இலவச ஆன்லைன் வாடகை ரசீது மற்றும் சம்பள சீட்டு ஜெனரேட்டர். உடனடி PDF பதிவிறக்கம்.',
+        'பிரிவு 10(13A) கீழ் HRA கோருவதற்கு வீட்டு உரிமையாளர் PAN மற்றும் வருவாய் முத்திரை இடத்துடன் PDF வாடகை ரசீது உருவாக்குங்கள்.',
     },
   },
   us: {
     en: {
-      title: 'Free Rent Receipt Generator for US Landlords & Tenants | IRS Proof',
+      title: 'US Rent Receipt Generator & State Receipt Law Guide | RentReceipt.online',
       description:
-        'Create professional, print-ready US rent receipts and payment slips in seconds. Built for American landlords, property managers, tenants, and IRS Schedule C/E tax records.',
+        'Create printable US rent receipts in USD and review federal IRS recordkeeping guidance (Pub 527) plus state-specific receipt requirements such as NY, CA, WA, MA, and MD.',
     },
   },
   uk: {
     en: {
-      title: 'UK Rent Receipt Generator | Tenancy Deposit & Rent Proof (Tenant Fees Act)',
+      title: 'UK Rent Receipt Generator & Nation-by-Nation Guide | England, Wales, Scotland, NI',
       description:
-        'Generate official UK rent receipts and proof of rent payments for private landlords, letting agents, and tenants. Complies with UK Tenant Fees Act and DPS/TDS tenancy deposit standards.',
+        'Create printable GBP rent receipts for UK tenancies and review separate guidance for England, Wales, Scotland, and Northern Ireland plus HMRC rental record rules.',
     },
   },
   canada: {
     en: {
-      title: 'Canada Rent Receipt Generator | CRA Tax Proof & Provincial Compliance',
+      title: 'Canada Rent Receipt Generator & Provincial Guide | CRA, ON, BC, AB, QC',
       description:
-        'Official rent receipts for Canadian tenants and landlords. Compliant with CRA tax returns, Ontario Trillium Benefit (OEHTC), and provincial residential tenancy guidelines.',
+        'Create printable CAD rent receipts and review federal CRA recordkeeping rules plus provincial guidance for Ontario (OEPTC), British Columbia, Alberta, and Quebec.',
     },
   },
   'rent-receipt': {
     en: {
-      title: 'Free Rent Receipt Generator | Global Multi-Currency PDF Tool',
+      title: 'Free Rent Receipt Generator — Multi-Currency PDF Tool | RentReceipt.online',
       description:
-        'Generate and download official, print-ready rent receipts and property rental slips instantly. Supports USD, EUR, GBP, CAD, and INR. 100% free browser-based execution.',
+        'Create single or multi-month print-ready rent receipt PDFs in USD, EUR, GBP, CAD, AUD, and INR directly in your browser. No login or account required.',
     },
     hi: {
-      title: 'मुफ्त रेंट रसीद जनरेटर | HRA टैक्स छूट के लिए रसीदें',
+      title: 'मुफ्त रेंट रसीद जनरेटर | मल्टी-करेंसी PDF टूल',
       description:
-        'मकान किराया भत्ता (HRA) छूट के लिए प्रामाणिक रेंट रसीदें तैयार करें। सिंगल और मल्टी-महीने का बैच समर्थन, लैंडलॉर्ड पैन और राजस्व टिकट सुविधा।',
+        'बिना लॉगिन के अपने ब्राउज़र में USD, EUR, GBP, CAD, AUD और INR में सिंगल या 12-महीने की रेंट रसीद PDF बनाएं।',
     },
   },
   tool: {
     en: {
-      title: 'Free Rent Receipt Generator | Global Multi-Currency PDF Tool',
+      title: 'Free Rent Receipt Generator — Multi-Currency PDF Tool | RentReceipt.online',
       description:
-        'Generate and download official, print-ready rent receipts and property rental slips instantly. Supports USD, EUR, GBP, CAD, and INR. 100% free browser-based execution.',
+        'Create single or multi-month print-ready rent receipt PDFs in USD, EUR, GBP, CAD, AUD, and INR directly in your browser. No login or account required.',
     },
   },
   'salary-slip': {
     en: {
-      title: 'Online Salary Slip Generator | Free Employee Payslip Maker',
+      title: 'Free Online Salary Slip & Payslip Generator (PDF) | RentReceipt.online',
       description:
-        'Create professional, company-compliant employee monthly salary slips with earnings, deductions, PF, ESI, professional tax, and net payable calculations. 100% private in-browser generation.',
+        'Format monthly employee payslips with customizable earnings, deductions, PF, ESI, professional tax, and net pay calculations directly in your browser.',
     },
     hi: {
-      title: 'ऑनलाइन सैलरी स्लिप जनरेटर | मुफ्त वेतन पर्ची मेकर',
+      title: 'मुफ्त ऑनलाइन सैलरी स्लिप जनरेटर | वेतन पर्ची PDF',
       description:
-        'पीएफ, ईएसआई, टीडीएस और पेशेवर कर कटौती के साथ आधिकारिक सैलरी स्लिप बनाएं। बैंक लोन, वीजा और टैक्स फाइलिंग के लिए तुरंत डाउनलोड करें।',
+        'पीएफ, ईएसआई, टीडीएस और पेशेवर कर कटौती के साथ मासिक वेतन पर्ची PDF अपने ब्राउज़र में तैयार करें।',
     },
   },
   affidavit: {
     en: {
-      title: 'Rent Affidavit Generator | Tenancy & Address Declaration',
+      title: 'Rent Affidavit & Self-Declaration Formatter (PDF) | RentReceipt.online',
       description:
-        'Generate legally formatted rent self-declarations, no-rent-agreement affidavits, and residential address proof declarations for bank accounts, passport, employer verification, and welfare portals.',
+        'Format draft rent self-declarations, no-rent-agreement templates, and residential address declarations for review and printing. Not legal advice.',
     },
     hi: {
-      title: 'किराया शपथ पत्र जनरेटर | पता एवं स्व-घोषणा प्रमाण',
+      title: 'किराया स्व-घोषणा पत्र एवं शपथ पत्र प्रारूप | PDF',
       description:
-        'बैंक खाता, पासपोर्ट और नियोक्ता सत्यापन के लिए कानूनी प्रारूप में किराया शपथ पत्र और स्व-घोषणा पत्र तैयार करें।',
+        'बिना किराया समझौते के पता सत्यापन और स्व-घोषणा के लिए प्रारूप तैयार करें और PDF डाउनलोड करें।',
     },
   },
   guide: {
     en: {
-      title: 'HRA Tax Exemption Guide 2025-26 | Section 10(13A) Rules',
+      title: 'India HRA Tax Exemption Guide (Section 10(13A) & Rule 2A) | RentReceipt.online',
       description:
-        'Comprehensive guide on House Rent Allowance (HRA) tax exemption calculation rules, landlord PAN requirement thresholds (₹1 Lakh/year), cash rent limits, and Form 12BB proof submission.',
+        'Detailed reference guide covering India House Rent Allowance (HRA) Rule 2A formulas, Landlord PAN rules (₹1 Lakh/year), cash stamp rules, and Form 12BB submission.',
     },
     hi: {
-      title: 'HRA टैक्स छूट नियम 2025-26 | धारा 10(13A) गाइड',
+      title: 'भारत HRA टैक्स छूट गाइड — धारा 10(13A) नियम | RentReceipt.online',
       description:
-        'मकान किराया भत्ता (HRA) टैक्स छूट गणना, 1 लाख से अधिक किराये पर मकान मालिक के पैन की अनिवार्यता और 5000 से अधिक नकद पर ₹1 के राजस्व टिकट के नियम।',
+        'मकान किराया भत्ता (HRA) गणना, ₹1 लाख से अधिक वार्षिक किराये पर मकान मालिक पैन नियम और नकद किराये पर ₹1 राजस्व टिकट के नियम।',
     },
   },
   'hra-calculator': {
     en: {
-      title: 'HRA Exemption Calculator 2025-26 | Section 10(13A) Tax Engine',
+      title: 'India HRA Exemption Calculator (Section 10(13A) & Rule 2A) | RentReceipt.online',
       description:
-        'Free interactive House Rent Allowance (HRA) tax exemption calculator. Calculate 3 statutory conditions under Rule 2A, compare Old vs New tax regimes, and estimate tax savings.',
+        'Calculate House Rent Allowance (HRA) exemption under Rule 2A three-condition limits and compare illustrative Old vs New tax regime outcomes for India.',
     },
     hi: {
-      title: 'HRA कैलकुलेटर 2025-26 | धारा 10(13A) टैक्स छूट की गणना',
+      title: 'HRA कैलकुलेटर — धारा 10(13A) छूट की गणना | RentReceipt.online',
       description:
-        'नियम 2A के तहत HRA टैक्स छूट की गणना करें। पुरानी बनाम नई कर व्यवस्था की तुलना करें और देखें कि आपको कितना आयकर लाभ मिलेगा।',
+        'नियम 2A के तहत HRA टैक्स छूट की गणना करें और पुरानी बनाम नई कर व्यवस्था के अनुमान की तुलना करें।',
     },
   },
   'form-12bb': {
     en: {
-      title: 'Form 12BB Statutory Guide | HRA Tax Proof Submission Playbook',
+      title: 'Form 12BB Guide: HRA Proof Submission Checklist for India | RentReceipt.online',
       description:
-        'Complete guide to Form 12BB employee tax declarations. Learn required documents for HRA exemption, submission deadlines, landlord PAN rules, and ITR reclaim process.',
+        'Step-by-step guide to Form 12BB employee tax declarations in India, required documents for HRA claims, landlord PAN rules, and payroll deadlines.',
     },
   },
   'landlord-pan': {
     en: {
-      title: 'Landlord PAN Compliance Mandate & Tenant Legal Rights Handbook',
+      title: 'Landlord PAN Rules & Tenant Rights Reference (India) | RentReceipt.online',
       description:
-        'CBDT rules on mandatory landlord PAN for rent exceeding ₹1 Lakh/year, Form 60 declarations, Section 194-IB TDS deduction on rent > ₹50,000, and tenant rights.',
+        'Reference handbook on landlord PAN requirements when annual rent exceeds ₹1 Lakh, Form 60 declarations, and Section 194-IB TDS rules on rent above ₹50,000/month.',
     },
   },
   resources: {
     en: {
-      title: 'Tax, Payroll & Tenancy Resource Hub | Free Statutory Guides',
+      title: 'Rent Documentation & Regional Compliance Guides | RentReceipt.online',
       description:
-        'Comprehensive knowledge base and statutory guides on HRA exemptions, Form 12BB compliance, landlord PAN rules, salary slip formats, and tenancy affidavits.',
+        'Browse global rent receipt guides, country-specific references (US, UK, Canada, India), calculators, templates, and documentation checklists.',
     },
   },
   blog: {
     en: {
-      title: 'Tax & Rental Insights Blog | Legal Precedents, HRA & Formats',
+      title: 'Rent Receipt Guides, Templates & Documentation Blog | RentReceipt.online',
       description:
-        'Authoritative editorial articles on paying rent to parents, fake rent receipt IT scrutiny, Section 80GG deductions, state stamp duties, and ITAT judgments.',
+        'Practical guides on writing rent receipts, printable templates, cash payments, security deposits, partial payments, roommate receipts, landlord records, and India HRA rules.',
     },
   },
   'blog-rent-to-parents': {
     en: {
-      title: 'Paying Rent to Parents to Save Tax: Complete Legal Rules & ITAT Rulings',
+      title: 'Paying Rent to Parents in India: HRA Rules & Record Checklist | RentReceipt.online',
       description:
-        'Learn how to claim HRA tax exemption legally by paying rent to parents. ITAT Bajrang Prasad judgment, Section 24 standard deduction, and banking trail checklist.',
+        'Learn how paying rent to parents works for India HRA claims under Section 10(13A), including ITAT precedent context, banking trail requirements, and ITR reporting.',
     },
   },
   'blog-fake-rent-receipts': {
     en: {
-      title: 'Income Tax Notice for Fake Rent Receipts: AIS Cross-Checks & § 270A Penalties',
+      title: 'Income Tax Notices for Unverified Rent Receipts (India): AIS & § 270A | RentReceipt.online',
       description:
-        'How CBDT automated data mining cross-checks Form 16 against landlord ITRs, Section 270A 200% misreporting penalties, and step-by-step audit response guide.',
+        'How AIS cross-checks compare Form 16 HRA claims with landlord filings in India, Section 270A misreporting penalty rules, and documentation checks.',
     },
   },
   'blog-section-80gg': {
     en: {
-      title: 'Section 80GG Rent Deduction: How Self-Employed & Non-HRA Claim Up to ₹60,000',
+      title: 'Section 80GG Rent Deduction Guide (India Non-HRA) | RentReceipt.online',
       description:
-        'Guide to claiming rent paid deductions under Section 80GG for freelancers and non-HRA salaried employees. Form 10BA online e-filing tutorial.',
+        'How self-employed and non-HRA salaried taxpayers in India evaluate rent deductions under Section 80GG and submit Form 10BA.',
     },
   },
   'blog-rent-agreement-vs-receipt': {
     en: {
-      title: 'Rent Agreement vs Rent Receipt: Key Differences, Stamp Duty & HR Proofs',
+      title: 'Rent Agreement vs Rent Receipt (India): Differences & Stamp Rules | RentReceipt.online',
       description:
-        'Understand the legal differences between Tenancy Agreements and Rent Receipts under Indian law, state stamp duty rates, and ₹1 revenue stamp rules.',
+        'Understand the difference between rental agreements and monthly rent receipts in India, state stamp duty context, and ₹1 revenue stamp rules.',
     },
   },
+  ...(GLOBAL_ARTICLE_SEO as Record<string, LocalizedSeoEntry>),
   verify: {
     en: {
-      title: 'Rent Receipt Verification | Online QR Authenticity Check',
+      title: 'Receipt QR Verification Preview | RentReceipt.online',
       description:
-        'Verify the authenticity, issued date, landlord name, tenant details, and monetary integrity of rent receipts generated on RentReceipt via cryptographic QR code scanning.',
+        'Client-side preview screen for inspecting fields encoded inside QR codes printed on receipts created with RentReceipt.online.',
     },
   },
   faq: {
     en: {
-      title: 'Rent Receipt & Salary Slip FAQ | HRA Tax Exemption Help',
+      title: 'Rent Receipt Generator FAQ — Formats, PDF, Tax & Privacy | RentReceipt.online',
       description:
-        'Find clear answers to common questions regarding rent receipts, revenue stamps, landlord PAN mandates, salary slip calculations, and employer tax submission guidelines.',
+        'Answers to common questions about creating rent receipts, supported currencies (USD, EUR, GBP, CAD, AUD, INR), privacy behavior, digital signatures, and regional rules.',
     },
   },
   about: {
     en: {
-      title: 'About Us | RentReceipt Free Tax & Payroll Document Suite',
+      title: 'About RentReceipt.online | Free Browser-Based Document Tools',
       description:
-        'Learn about RentReceipt, an open, zero-server-storage financial document utility built to help salaried employees and tenants format compliant HRA and payroll documentation with total privacy.',
+        'Learn about RentReceipt.online, an independent browser-based utility for formatting rent receipts, payslips, and tenancy documentation without accounts.',
     },
   },
   privacy: {
     en: {
-      title: 'Privacy Policy | 100% Client-Side Private Document Suite',
+      title: 'Privacy Policy | How RentReceipt.online Handles Data',
       description:
-        'Our transparent privacy policy: zero personal data stored, no server databases, no cookies tracking private financial information, and 100% browser-only document compilation.',
+        'Transparent explanation of how RentReceipt.online processes receipt inputs locally in your browser and which optional third-party resources (fonts, translation widget) may load.',
     },
   },
   terms: {
     en: {
-      title: 'Terms and Conditions | RentReceipt Legal User Agreement',
+      title: 'Terms and Conditions | RentReceipt.online',
       description:
-        'Official Terms and Conditions for RentReceipt document generation tools, limitation of liability, intellectual property, user responsibilities, and governing law.',
+        'Terms of use for RentReceipt.online document formatting tools, disclaimers, user responsibilities, and limitation of liability.',
     },
   },
   contact: {
     en: {
-      title: 'Contact Us | Support & Help for RentReceipt Generators',
+      title: 'Contact RentReceipt.online | Support & Feedback',
       description:
-        'Get in touch with the RentReceipt development team for technical inquiries, feature suggestions, partnership requests, or feedback on our free document generators.',
+        'Contact the RentReceipt.online team with bug reports, correction requests, or suggestions for our free rent receipt generator and guides.',
     },
   },
 };
 
+const PAGE_CANONICAL_MAP: Partial<Record<ActivePage, string>> = {
+  home: '',
+  in: 'rent-receipt-generator.html',
+  us: 'us-rent-receipt.html',
+  uk: 'uk-rent-receipt.html',
+  canada: 'canada-rent-receipt.html',
+  'rent-receipt': 'rent-receipt-generator.html',
+  tool: 'rent-receipt-generator.html',
+  'salary-slip': 'salary-slip-generator.html',
+  affidavit: 'affidavit-generator.html',
+  'hra-calculator': 'hra-calculator.html',
+  'form-12bb': 'form-12bb-guide.html',
+  'landlord-pan': 'landlord-pan-handbook.html',
+  resources: 'hra-guide.html',
+  blog: 'blog.html',
+  'blog-rent-to-parents': 'blog-rent-to-parents.html',
+  'blog-fake-rent-receipts': 'blog-fake-rent-receipts.html',
+  'blog-section-80gg': 'blog-section-80gg.html',
+  'blog-rent-agreement-vs-receipt': 'blog-rent-agreement-vs-receipt.html',
+  ...GLOBAL_ARTICLE_CANONICALS,
+  about: 'about.html',
+  privacy: 'privacy.html',
+  terms: 'terms.html',
+  contact: 'contact.html',
+  guide: 'hra-guide.html',
+  verify: 'rent-receipt-generator.html',
+  faq: 'faq.html',
+};
+
+function getCanonicalUrl(page: ActivePage): string {
+  const subpath = PAGE_CANONICAL_MAP[page] !== undefined ? PAGE_CANONICAL_MAP[page] : '';
+  return subpath ? `${BASE_URL}/${subpath}` : `${BASE_URL}/`;
+}
+
+function getOgLocale(page: ActivePage, langKey: string): string {
+  if (langKey === 'hi') return 'hi_IN';
+  if (langKey === 'bn') return 'bn_IN';
+  if (langKey === 'te') return 'te_IN';
+  if (langKey === 'mr') return 'mr_IN';
+  if (langKey === 'ta') return 'ta_IN';
+  if (page === 'uk') return 'en_GB';
+  if (page === 'canada') return 'en_CA';
+  if (
+    page === 'in' ||
+    page === 'hra-calculator' ||
+    page === 'form-12bb' ||
+    page === 'landlord-pan' ||
+    page === 'guide' ||
+    page === 'blog-rent-to-parents' ||
+    page === 'blog-fake-rent-receipts' ||
+    page === 'blog-section-80gg' ||
+    page === 'blog-rent-agreement-vs-receipt'
+  ) {
+    return 'en_IN';
+  }
+  return 'en_US';
+}
+
+function buildBreadcrumb(items: { name: string; url: string }[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
 /**
- * Generates structured Schema.org JSON-LD definitions based on the active page
+ * Generates honest, verified Schema.org JSON-LD definitions based on the active page.
+ * Does NOT include fabricated ratings, fake review counts, or invented authors.
  */
 export const getPageSchemas = (page: ActivePage): Record<string, unknown>[] => {
-  // Global Organization Schema
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${BASE_URL}/#organization`,
-    name: 'RentReceipt Suite',
-    url: BASE_URL,
+    name: 'RentReceipt.online',
+    url: `${BASE_URL}/`,
     logo: `${BASE_URL}/favicon.svg`,
     image: `${BASE_URL}/og-image.png`,
     description:
-      'Free, privacy-first client-side documentation suite for salaried employees, tenants, and small businesses.',
-    areaServed: [
-      {
-        '@type': 'Country',
-        name: 'India',
-      },
-      {
-        '@type': 'Country',
-        name: 'Global',
-      },
-    ],
+      'Free browser-based document formatting utilities and rent receipt guides for tenants and landlords worldwide.',
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'Customer Support',
-      url: `${BASE_URL}/#contact`,
-      availableLanguage: ['en', 'hi'],
+      email: 'support@rentreceipt.online',
+      url: `${BASE_URL}/contact.html`,
+      availableLanguage: ['en'],
     },
   };
 
-  // Global WebSite Schema
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${BASE_URL}/#website`,
-    name: 'RentReceipt - Document & Tax Proof Suite',
-    alternateName: [
-      'RentReceipt.online',
-      'Rent Receipt Generator',
-      'Salary Slip Generator',
-      'HRA Tax Calculator',
-    ],
-    url: BASE_URL,
-    inLanguage: [
-      'en-IN',
-      'hi-IN',
-      'bn-IN',
-      'te-IN',
-      'mr-IN',
-      'ta-IN',
-      'gu-IN',
-      'kn-IN',
-      'ml-IN',
-      'pa-IN',
-      'en',
-    ],
+    name: 'RentReceipt.online',
+    alternateName: ['Free Online Rent Receipt Generator', 'RentReceipt'],
+    url: `${BASE_URL}/`,
+    inLanguage: ['en', 'en-US', 'en-GB', 'en-CA', 'en-IN'],
     publisher: {
       '@id': `${BASE_URL}/#organization`,
     },
   };
 
-  // Tool 1: Rent Receipt & Financial Calculator WebApplication Schema
   const rentReceiptAppSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    '@id': `${BASE_URL}/#financial-calculator`,
-    name: 'Free Rent Receipt Generator | Global Multi-Currency PDF Tool',
-    alternateName: [
-      'Financial Calculator Utility',
-      'Universal Multi-Currency Rent Receipt Generator',
-      'Multi-Currency Rent Slip Generator',
-      'Automatic HRA Tax Calculator',
-      'RentReceipt.online',
-    ],
+    '@id': `${BASE_URL}/#rent-receipt-generator`,
+    name: 'Free Online Rent Receipt Generator',
     applicationCategory: 'FinanceApplication',
-    applicationSubCategory: 'Financial Calculator Utility',
     operatingSystem: 'All',
     browserRequirements:
-      'Requires JavaScript. Runs 100% client-side with zero backend storage. Works on Chrome, Safari, Firefox, Edge, and all modern mobile and desktop browsers.',
-    url: `${BASE_URL}/#rent-receipt`,
+      'Requires JavaScript. Receipt inputs are processed locally in your web browser without uploading form fields to a server database.',
+    url: `${BASE_URL}/`,
     description:
-      'Free Financial Calculator Utility running 100% client-side. Generates official multi-currency property management receipts in USD, EUR, GBP, CAD, and INR, automatic HRA tax calculator Section 10(13A) compliance, and instant browser-to-PDF compilation with zero server data storage.',
-    softwareVersion: '3.0.0',
+      'Create and download print-ready rent receipt PDFs directly in your browser. Supports USD, EUR, GBP, CAD, AUD, and INR with single or multi-month batches and optional signatures.',
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      bestRating: '5',
-      worstRating: '1',
-      ratingCount: '14820',
-      reviewCount: '2940',
-    },
     featureList: [
-      'automatic HRA tax calculator',
-      'multi-currency property management receipts',
-      'instant browser-to-PDF compilation',
-      'Step 1: Enter Tenant Name, Landlord Name, and Rental Property Address',
-      'Step 2: Choose Currency (USD, EUR, GBP, CAD, INR) and Financial Year / Rental Period',
-      'Step 3: Click Download PDF for instant print-ready receipts with zero watermark',
-      'Client-side Section 10(13A) HRA tax exemption financial calculator',
-      'Landlord PAN validation with CBDT circular compliance for rent exceeding ₹1 Lakh/year',
-      'Revenue stamp placement guideline for cash payments exceeding ₹5,000 under Indian Stamp Act',
-      'Multi-month batch PDF generation for entire financial year (12 individual receipts)',
-      '100% client-side privacy with zero server data retention',
+      'Single-month and multi-month rent receipt PDF export',
+      'Multi-currency support: USD ($), EUR (€), GBP (£), CAD ($), AUD ($), and INR (₹)',
+      'Automatic number-to-words formatting',
+      'Typed, drawn, or uploaded signature options',
+      'Optional tax ID field and receipt numbering',
+      'Optional India revenue stamp placeholder for cash payments',
+      'In-browser processing without account signup',
     ],
   };
 
-  // Tool 2: Salary Slip WebApplication Schema
   const salarySlipAppSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     '@id': `${BASE_URL}/#salary-slip-tool`,
     name: 'Online Salary Slip & Payslip Generator',
     applicationCategory: 'BusinessApplication',
-    operatingSystem: 'All Modern Web Browsers',
-    url: `${BASE_URL}/#salary-slip`,
+    operatingSystem: 'All',
+    url: `${BASE_URL}/salary-slip-generator.html`,
     description:
-      'Free tool to create monthly employee salary slips with earnings, provident fund (PF), ESI, professional tax, and net payable summaries.',
+      'Browser-based utility to format monthly employee payslips with customizable earnings, deductions, PF, ESI, professional tax, and net pay summaries.',
     offers: {
       '@type': 'Offer',
       price: '0',
-      priceCurrency: 'INR',
+      priceCurrency: 'USD',
     },
-    featureList: [
-      'Automatic basic, HRA, DA, and special allowance calculations',
-      'Statutory deductions for PF, ESI, TDS, and Professional Tax',
-      'Instant print-ready PDF export',
-      'Zero login or account creation required',
-    ],
   };
 
-  // Tool 3: Affidavit Generator Schema
   const affidavitAppSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     '@id': `${BASE_URL}/#affidavit-tool`,
-    name: 'Rent Self-Declaration & Tenancy Affidavit Maker',
-    applicationCategory: 'LegalApplication',
-    operatingSystem: 'All Modern Web Browsers',
-    url: `${BASE_URL}/#affidavit`,
+    name: 'Rent Self-Declaration & Tenancy Affidavit Formatter',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'All',
+    url: `${BASE_URL}/affidavit-generator.html`,
     description:
-      'Generate formatted self-declarations for tenancy and residential address verification when rent agreements are unavailable.',
+      'Format draft tenancy self-declarations and residential address declarations for review and printing.',
     offers: {
       '@type': 'Offer',
       price: '0',
-      priceCurrency: 'INR',
+      priceCurrency: 'USD',
     },
   };
 
-  // Page specific selection
-  if (page === 'home' || page === 'in' || page === 'us') {
+  const globalArticle = getGlobalArticleById(page);
+  if (globalArticle) {
+    const articleUrl = `${BASE_URL}/${globalArticle.filename}`;
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: globalArticle.title,
+        description: globalArticle.metaDescription,
+        dateModified: globalArticle.lastReviewed,
+        author: {
+          '@type': 'Organization',
+          name: 'RentReceipt.online Editorial Team',
+        },
+        publisher: organizationSchema,
+        mainEntityOfPage: articleUrl,
+        image: `${BASE_URL}/og-image.png`,
+      },
+      buildBreadcrumb([
+        { name: 'Home', url: `${BASE_URL}/` },
+        { name: 'Blog & Guides', url: `${BASE_URL}/blog.html` },
+        { name: globalArticle.title, url: articleUrl },
+      ]),
+      organizationSchema,
+    ];
+  }
+
+  if (page === 'home') {
     return [websiteSchema, organizationSchema, rentReceiptAppSchema];
   }
-  if (page === 'rent-receipt' || page === 'tool') {
-    return [rentReceiptAppSchema, organizationSchema];
+  if (page === 'rent-receipt' || page === 'tool' || page === 'in') {
+    return [
+      rentReceiptAppSchema,
+      buildBreadcrumb([
+        { name: 'Home', url: `${BASE_URL}/` },
+        { name: 'Rent Receipt Generator', url: `${BASE_URL}/rent-receipt-generator.html` },
+      ]),
+      organizationSchema,
+    ];
+  }
+  if (page === 'us' || page === 'uk' || page === 'canada') {
+    const canonicalUrl = getCanonicalUrl(page);
+    const meta = LOCALIZED_SEO[page].en;
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: meta.title,
+        description: meta.description,
+        author: {
+          '@type': 'Organization',
+          name: 'RentReceipt.online Editorial Team',
+        },
+        publisher: organizationSchema,
+        mainEntityOfPage: canonicalUrl,
+      },
+      buildBreadcrumb([
+        { name: 'Home', url: `${BASE_URL}/` },
+        { name: page.toUpperCase() + ' Guide', url: canonicalUrl },
+      ]),
+      organizationSchema,
+    ];
   }
   if (page === 'salary-slip') {
-    return [salarySlipAppSchema, organizationSchema];
+    return [
+      salarySlipAppSchema,
+      buildBreadcrumb([
+        { name: 'Home', url: `${BASE_URL}/` },
+        { name: 'Salary Slip Generator', url: `${BASE_URL}/salary-slip-generator.html` },
+      ]),
+      organizationSchema,
+    ];
   }
   if (page === 'affidavit') {
-    return [affidavitAppSchema, organizationSchema];
+    return [
+      affidavitAppSchema,
+      buildBreadcrumb([
+        { name: 'Home', url: `${BASE_URL}/` },
+        { name: 'Affidavit Formatter', url: `${BASE_URL}/affidavit-generator.html` },
+      ]),
+      organizationSchema,
+    ];
   }
   if (page === 'hra-calculator') {
     return [
@@ -436,79 +542,55 @@ export const getPageSchemas = (page: ActivePage): Record<string, unknown>[] => {
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
         '@id': `${BASE_URL}/#hra-calculator`,
-        name: 'House Rent Allowance (HRA) Exemption Calculator',
-        applicationCategory: 'FinancialApplication',
-        operatingSystem: 'All Modern Web Browsers',
+        name: 'India House Rent Allowance (HRA) Exemption Calculator',
+        applicationCategory: 'FinanceApplication',
+        operatingSystem: 'All',
         url: `${BASE_URL}/hra-calculator.html`,
         description:
-          'Free online HRA exemption calculator implementing Section 10(13A) and Rule 2A three-condition limits.',
+          'Online calculator implementing India Section 10(13A) and Rule 2A three-condition limits for educational estimation.',
         offers: {
           '@type': 'Offer',
           price: '0',
           priceCurrency: 'INR',
         },
       },
-      organizationSchema,
-    ];
-  }
-  if (page === 'form-12bb') {
-    return [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: 'Form 12BB Statutory Guide & HRA Tax Proof Submission Playbook',
-        description:
-          'Comprehensive handbook on how salaried employees submit Form 12BB to employers for claiming HRA tax exemption.',
-        author: {
-          '@type': 'Organization',
-          name: 'RentReceipt Tax Editorial Desk',
-        },
-        publisher: organizationSchema,
-        mainEntityOfPage: `${BASE_URL}/form-12bb-guide.html`,
-      },
-      organizationSchema,
-    ];
-  }
-  if (page === 'landlord-pan') {
-    return [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: 'Landlord PAN Compliance Mandate & Tenant Legal Rights Handbook',
-        description:
-          'CBDT rules on landlord PAN requirements, Form 60 declaration rules, and Section 194-IB TDS deduction on rent > ₹50,000.',
-        author: {
-          '@type': 'Organization',
-          name: 'RentReceipt Legal Desk',
-        },
-        publisher: organizationSchema,
-        mainEntityOfPage: `${BASE_URL}/landlord-pan-handbook.html`,
-      },
+      buildBreadcrumb([
+        { name: 'Home', url: `${BASE_URL}/` },
+        { name: 'HRA Calculator', url: `${BASE_URL}/hra-calculator.html` },
+      ]),
       organizationSchema,
     ];
   }
   if (
-    page === 'blog' ||
+    page === 'form-12bb' ||
+    page === 'landlord-pan' ||
+    page === 'guide' ||
     page === 'blog-rent-to-parents' ||
     page === 'blog-fake-rent-receipts' ||
     page === 'blog-section-80gg' ||
     page === 'blog-rent-agreement-vs-receipt'
   ) {
-    const blogTitle = LOCALIZED_SEO[page]?.en.title || 'Tax & Rental Insights';
-    const blogDesc = LOCALIZED_SEO[page]?.en.description || '';
+    const canonicalUrl = getCanonicalUrl(page);
+    const meta = LOCALIZED_SEO[page]?.en || LOCALIZED_SEO.home.en;
     return [
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: blogTitle,
-        description: blogDesc,
+        headline: meta.title,
+        description: meta.description,
         author: {
           '@type': 'Organization',
-          name: 'RentReceipt Editorial Board',
+          name: 'RentReceipt.online Editorial Team',
         },
         publisher: organizationSchema,
-        mainEntityOfPage: `${BASE_URL}/#${page}`,
+        mainEntityOfPage: canonicalUrl,
+        image: `${BASE_URL}/og-image.png`,
       },
+      buildBreadcrumb([
+        { name: 'Home', url: `${BASE_URL}/` },
+        { name: 'Blog & Guides', url: `${BASE_URL}/blog.html` },
+        { name: meta.title, url: canonicalUrl },
+      ]),
       organizationSchema,
     ];
   }
@@ -517,8 +599,8 @@ export const getPageSchemas = (page: ActivePage): Record<string, unknown>[] => {
 };
 
 /**
- * Updates DOM head elements (Title, Meta Description, Canonical, OG, Twitter, Schemas)
- * in real-time based on active view and selected language
+ * Updates DOM head elements (Title, Meta Description, Robots, Canonical, OG, Twitter, Schemas)
+ * in real-time based on active view and selected language.
  */
 export const updateDocumentSeo = (page: ActivePage, language: string = 'en') => {
   if (typeof document === 'undefined') return;
@@ -533,37 +615,7 @@ export const updateDocumentSeo = (page: ActivePage, language: string = 'en') => 
     LOCALIZED_SEO[pageKey]?.en ||
     LOCALIZED_SEO.home.en;
 
-  // Map each active page to its specific canonical URL path on www.rentreceipt.online
-  const PAGE_CANONICAL_MAP: Partial<Record<ActivePage, string>> = {
-    home: '',
-    in: 'rent-receipt-generator.html',
-    us: 'us-rent-receipt.html',
-    uk: 'uk-rent-receipt.html',
-    canada: 'canada-rent-receipt.html',
-    'rent-receipt': 'rent-receipt-generator.html',
-    tool: 'rent-receipt-generator.html',
-    'salary-slip': 'salary-slip-generator.html',
-    affidavit: 'affidavit-generator.html',
-    'hra-calculator': 'hra-calculator.html',
-    'form-12bb': 'form-12bb-guide.html',
-    'landlord-pan': 'landlord-pan-handbook.html',
-    resources: 'hra-guide.html',
-    blog: 'blog.html',
-    'blog-rent-to-parents': 'blog-rent-to-parents.html',
-    'blog-fake-rent-receipts': 'blog-fake-rent-receipts.html',
-    'blog-section-80gg': 'blog-section-80gg.html',
-    'blog-rent-agreement-vs-receipt': 'blog-rent-agreement-vs-receipt.html',
-    about: 'about.html',
-    privacy: 'privacy.html',
-    terms: 'terms.html',
-    contact: 'contact.html',
-    guide: 'hra-guide.html',
-    verify: 'rent-receipt-generator.html',
-    faq: 'faq.html',
-  };
-
-  const canonicalSubpath = PAGE_CANONICAL_MAP[pageKey] !== undefined ? PAGE_CANONICAL_MAP[pageKey] : '';
-  const canonicalUrl = canonicalSubpath ? `${BASE_URL}/${canonicalSubpath}` : `${BASE_URL}/`;
+  const canonicalUrl = getCanonicalUrl(pageKey);
 
   // 1. Title
   document.title = localized.title;
@@ -577,7 +629,21 @@ export const updateDocumentSeo = (page: ActivePage, language: string = 'en') => 
   }
   metaDesc.setAttribute('content', localized.description);
 
-  // 3. Canonical Tag (Strict www URL matching the exact page)
+  // 3. Robots directive — keep QR verification preview out of search index
+  let metaRobots = document.querySelector('meta[name="robots"]');
+  if (!metaRobots) {
+    metaRobots = document.createElement('meta');
+    metaRobots.setAttribute('name', 'robots');
+    document.head.appendChild(metaRobots);
+  }
+  metaRobots.setAttribute(
+    'content',
+    pageKey === 'verify'
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  );
+
+  // 4. Canonical Tag
   let canonicalLink = document.querySelector('link[rel="canonical"]');
   if (!canonicalLink) {
     canonicalLink = document.createElement('link');
@@ -586,7 +652,7 @@ export const updateDocumentSeo = (page: ActivePage, language: string = 'en') => 
   }
   canonicalLink.setAttribute('href', canonicalUrl);
 
-  // 4. Open Graph Tags
+  // 5. Open Graph Tags
   const setOgMeta = (property: string, content: string) => {
     let el = document.querySelector(`meta[property="${property}"]`);
     if (!el) {
@@ -600,15 +666,20 @@ export const updateDocumentSeo = (page: ActivePage, language: string = 'en') => 
   setOgMeta('og:title', localized.title);
   setOgMeta('og:description', localized.description);
   setOgMeta('og:url', canonicalUrl);
-  setOgMeta('og:site_name', 'RentReceipt');
-  setOgMeta('og:type', pageKey === 'terms' || pageKey === 'privacy' ? 'article' : 'website');
+  setOgMeta('og:site_name', 'RentReceipt.online');
+  setOgMeta(
+    'og:type',
+    pageKey === 'home' || pageKey === 'rent-receipt' || pageKey === 'salary-slip' || pageKey === 'affidavit' || pageKey === 'hra-calculator'
+      ? 'website'
+      : 'article'
+  );
   setOgMeta('og:image', `${BASE_URL}/og-image.png`);
   setOgMeta('og:image:width', '1200');
   setOgMeta('og:image:height', '630');
   setOgMeta('og:image:alt', localized.title);
-  setOgMeta('og:locale', langKey === 'hi' ? 'hi_IN' : 'en_IN');
+  setOgMeta('og:locale', getOgLocale(pageKey, langKey));
 
-  // 5. Twitter Card Tags
+  // 6. Twitter Card Tags
   const setTwitterMeta = (name: string, content: string) => {
     let el = document.querySelector(`meta[name="${name}"]`);
     if (!el) {
@@ -625,7 +696,7 @@ export const updateDocumentSeo = (page: ActivePage, language: string = 'en') => 
   setTwitterMeta('twitter:image', `${BASE_URL}/og-image.png`);
   setTwitterMeta('twitter:image:alt', localized.title);
 
-  // 6. Structured Data (Schema.org) JSON-LD Injection
+  // 7. Structured Data (Schema.org) JSON-LD Injection
   const schemas = getPageSchemas(pageKey);
   let scriptTag = document.getElementById('dynamic-page-schema') as HTMLScriptElement | null;
   if (!scriptTag) {

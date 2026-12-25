@@ -8,6 +8,7 @@ import { HouseLogo } from './HouseLogo';
 import { DownloadFormatModal } from './DownloadFormatModal';
 import { AdSlot } from './AdSlot';
 import { useLanguage } from '../context/LanguageContext';
+import { recordUsageEvent } from '../utils/analytics';
 import {
   Download,
   Printer,
@@ -170,6 +171,11 @@ export const ReceiptForm: React.FC<ReceiptFormProps> = ({ data, setData }) => {
       ? `Rent_Receipts_${safeTenant}_${data.startYear}-${data.endYear}.pdf`
       : `Rent_Receipt_${safeTenant}_${MONTH_NAMES[data.singleMonth]}_${data.singleYear}.pdf`;
 
+    recordUsageEvent('pdf_download_attempt', {
+      source: 'receipt_form',
+      format: data.isMultiMonth ? 'pdf_multi' : 'pdf_single',
+    });
+
     try {
       const success = await downloadReceiptsPdf({
         containerElementId: 'full-pdf-export-container',
@@ -179,6 +185,10 @@ export const ReceiptForm: React.FC<ReceiptFormProps> = ({ data, setData }) => {
         },
       });
       if (success) {
+        recordUsageEvent('pdf_download_success', {
+          source: 'receipt_form',
+          format: data.isMultiMonth ? 'pdf_multi' : 'pdf_single',
+        });
         setDownloadSuccess(true);
         setTimeout(() => setDownloadSuccess(false), 6000);
       }
